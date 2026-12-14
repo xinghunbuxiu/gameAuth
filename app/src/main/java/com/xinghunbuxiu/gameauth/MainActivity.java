@@ -18,6 +18,7 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -80,15 +81,31 @@ public final class MainActivity extends Activity {
     private void loadRemoteConfig() {
         executor.execute(() -> {
             try {
-                RemoteConfig loaded = RemoteConfig.load();
-                runOnUiThread(() -> {
-                    config = loaded;
-                    webView.setVisibility(View.VISIBLE);
-                    webView.loadUrl(String.format(Locale.ROOT, AUTH_URL,
-                            Uri.encode(config.appId), Uri.encode(config.bundleId), Uri.encode(config.scope)));
-                });
-            } catch (Exception e) { runOnUiThread(() -> showConfigError(e.getMessage())); }
+                List<RemoteConfig> configs = RemoteConfig.loadAll();
+                runOnUiThread(() -> chooseGame(configs));
+            } catch (Exception e) {
+                runOnUiThread(() -> showConfigError(e.getMessage()));
+            }
         });
+    }
+
+    private void chooseGame(List<RemoteConfig> configs) {
+        String[] names = new String[configs.size()];
+        for (int i = 0; i < configs.size(); i++) names[i] = configs.get(i).name;
+        new AlertDialog.Builder(this)
+                .setTitle("选择需要授权的游戏")
+                .setItems(names, (dialog, which) -> startAuthorization(configs.get(which)))
+                .setCancelable(false)
+                .setNegativeButton("取消", (dialog, which) -> finish())
+                .show();
+    }
+
+    private void startAuthorization(RemoteConfig selected) {
+        config = selected;
+        qrFile = null;
+        webView.setVisibility(View.VISIBLE);
+        webView.loadUrl(String.format(Locale.ROOT, AUTH_URL,
+                Uri.encode(config.appId), Uri.encode(config.bundleId), Uri.encode(config.scope)));
     }
 
     private void showConfigError(String detail) {
