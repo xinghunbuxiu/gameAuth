@@ -13,6 +13,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
@@ -47,19 +48,33 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (config != null && url.startsWith("https://open.weixin.qq.com/")) captureQrCode();
+                if (config != null && "open.weixin.qq.com".equals(Uri.parse(url).getHost())) captureQrCode();
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleNavigation(request.getUrl().toString());
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (config != null && url.startsWith(config.appId)) {
-                    forwardAuthorization(url);
-                    return true;
-                }
-                if (url.startsWith("https://") || url.startsWith("http://")) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-                catch (Exception ignored) { Toast.makeText(MainActivity.this, "无法打开授权回调链接", Toast.LENGTH_SHORT).show(); }
-                return true;
+                return handleNavigation(url);
             }
         });
+    }
+
+    private boolean handleNavigation(String url) {
+        if (config != null && url.startsWith(config.appId)) {
+            forwardAuthorization(url);
+            return true;
+        }
+        Uri uri = Uri.parse(url);
+        if ("https".equalsIgnoreCase(uri.getScheme())
+                && "open.weixin.qq.com".equalsIgnoreCase(uri.getHost())) {
+            return false;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) {
+            Toast.makeText(this, "无法打开外部链接", Toast.LENGTH_SHORT).show();
+        }
+        return true;
     }
 
     private void loadRemoteConfig() {
