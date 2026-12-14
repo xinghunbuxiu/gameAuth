@@ -1,0 +1,11 @@
+{
+  "wechat": {
+    "name": "我的养老时光",
+    "app_id": "wx779aaae0bedf9f3c",
+    "bundle_id": "com.myretirementtime.wdylsg",
+    "package_name": "com.myretirementtime.wdylsg",
+    "callback_activity": "com.myretirementtime.wdylsg.wxapi.WXEntryActivity",
+    "scope": "snsapi_base,snsapi_userinfo,snsapi_friend,snsapi_message",
+    "help_text": "请先在目标游戏中进入微信登录页面，再使用本工具展示的二维码进行授权。"
+  }
+}
