@@ -87,7 +87,11 @@ public final class MainActivity extends Activity {
         String js = "javascript:(function(){var img=document.querySelector('.auth_qrcode');if(!img)return;"
                 + "function send(){try{var c=document.createElement('canvas');c.width=img.naturalWidth||img.width;"
                 + "c.height=img.naturalHeight||img.height;c.getContext('2d').drawImage(img,0,0,c.width,c.height);"
-                + "window.gameAuth.onQrReady(c.toDataURL('image/png'));}catch(e){}}"
+                + "window.gameAuth.onQrReady(c.toDataURL('image/png'));"
+                + "if(!document.getElementById('gameAuthShare')){var a=document.createElement('a');a.id='gameAuthShare';"
+                + "a.href='javascript:gameAuth.shareQr()';a.textContent='分享授权二维码';"
+                + "a.style.cssText='display:block;text-align:center;margin:12px auto;padding:10px;color:#07C160;font-size:16px';"
+                + "(document.querySelector('.auth_msg_hd')||document.body).appendChild(a);}}catch(e){}}"
                 + "if(img.complete)send();else img.addEventListener('load',send,{once:true});})();";
         webView.evaluateJavascript(js, null);
     }
