@@ -61,11 +61,11 @@ public final class MainActivity extends Activity {
     }
 
     private boolean handleNavigation(String url) {
-        if (config != null && url.startsWith(config.appId)) {
+        Uri uri = Uri.parse(url);
+        if (config != null && config.appId.equalsIgnoreCase(uri.getScheme())) {
             forwardAuthorization(url);
             return true;
         }
-        Uri uri = Uri.parse(url);
         if ("https".equalsIgnoreCase(uri.getScheme())
                 && "open.weixin.qq.com".equalsIgnoreCase(uri.getHost())) {
             return false;
@@ -90,6 +90,10 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseGame(List<RemoteConfig> configs) {
+        if (configs.size() == 1) {
+            startAuthorization(configs.get(0));
+            return;
+        }
         String[] names = new String[configs.size()];
         for (int i = 0; i < configs.size(); i++) names[i] = configs.get(i).name;
         new AlertDialog.Builder(this)
